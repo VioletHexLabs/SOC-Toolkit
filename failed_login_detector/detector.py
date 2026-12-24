@@ -1,24 +1,43 @@
-
 from collections import defaultdict
 
 THRESHOLD = 5
 LOG_FILE = "auth.log"
 
-failed_attempts = defaultdict(int)
 
-with open(LOG_FILE, "r") as file:
-    for line in file:
-        if line.startswith("FAILED_LOGIN"):
-            parts = line.split()
+def load_logs():
+    failed_attempts = defaultdict(int)
 
-            ip_address = parts[1]
-            failed_attempts[ip_address] += 1
+    try:
+        with open(LOG_FILE, "r") as file:
+            for line in file:
+                if line.startswith("FAILED_LOGIN"):
+                    parts = line.split()
 
-print("\n=== SOC FAILED LOGIN REPORT ===")
+                    if len(parts) >= 2:
+                        ip_address = parts[1]
+                        failed_attempts[ip_address] += 1
 
-for ip, attempts in failed_attempts.items():
-    print(f"IP: {ip} | Failed attempts: {attempts}")
+    except FileNotFoundError:
+        print("ERROR: Authentication log not found.")
+        return failed_attempts
 
-    if attempts >= THRESHOLD:
-        print("ALERT: Suspicious login activity detected!")
+    return failed_attempts
+
+def analyze_logs(failed_attempts):
+    print("\n=== SOC FAILED LOGIN REPORT ===")
+
+    for ip, attempts in failed_attempts.items():
+        print(f"IP: {ip} | Failed attempts: {attempts}")
+
+        if attempts >= THRESHOLD:
+            print("ALERT: Suspicious login activity detected!")
+
+
+def main():
+    failed_attempts = load_logs()
+    analyze_logs(failed_attempts)
+
+
+if __name__ == "__main__":
+    main()
 
