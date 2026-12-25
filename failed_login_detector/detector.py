@@ -33,6 +33,26 @@ def analyze_logs(failed_attempts):
             print("ALERT: Suspicious login activity detected!")
 
 
+def find_suspicious_ips(failed_attempts):
+    suspicious = {}
+
+    for ip, attempts in failed_attempts.items():
+        if attempts >= THRESHOLD:
+            suspicious[ip] = attempts
+
+    return suspicious
+
+
+def find_suspicious_ips(failed_attempts):
+    suspicious = {}
+
+    for ip, attempts in failed_attempts.items():
+        if attempts >= THRESHOLD:
+            suspicious[ip] = attempts
+
+    return suspicious
+
+
 def main():
     failed_attempts = load_logs()
     analyze_logs(failed_attempts)
