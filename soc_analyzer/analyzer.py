@@ -1,17 +1,23 @@
 LOG_FILE = "../failed_login_detector/auth.log"
 threshold = 3
 
+
 failed_attempts = {}
 
-with open(LOG_FILE, "r") as file:
-    for line in file:
-        if line.startswith("FAILED_LOGIN"):        parts = line.split()
-        ip = parts[1]
+try:
+    with open(LOG_FILE, "r") as file:
+        for line in file:
+            if line.startswith("FAILED_LOGIN"):
+                parts = line.split()
+                ip = parts[1]
 
-        if ip not in failed_attempts:
-            failed_attempts[ip] = 0
+                if ip not in failed_attempts:
+                    failed_attempts[ip] = 0
 
-        failed_attempts[ip] += 1
+                failed_attempts[ip] += 1
+except FileNotFoundError:
+    print("ERROR: Authentication log not found.")
+    raise SystemExit
 suspicious_count = 0
 highest_attempts = 0
 most_suspicious_ip = None
